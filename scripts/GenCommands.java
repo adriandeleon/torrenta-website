@@ -1,18 +1,25 @@
 // Generates src/lib/commands.ts (the Keybindings page, the palette demo) and src/lib/version.ts
-// from a Torrenta checkout: the Command records in MainWindow.buildCommands(), their labels in
-// messages.properties, their chords in ui.Chords, the scene accelerators beside them, and the pom's
-// version.
+// from a Torrenta checkout: every registered command, which is every dotted command.<id> key of
+// messages.properties (KBD-03; CommandCatalogueTest holds the catalogue to the registry), with that
+// key as its title; its chords from the Command records in MainWindow.buildCommands() and the
+// default keymap (keymaps/cua.json, KBD-09); and the pom's version.
 //
 //   java scripts/GenCommands.java [/path/to/torrenta]
 //
 // The checkout is the argument, else $TORRENTA_REPO, else ../torrenta. Run it from the site's root.
 // A JDK 25 compact source file (JEP 512): no build step, nothing outside java.base.
+//
+// Each command's row on the Keybindings page is anchored by its id, which is what the app's palette
+// help key opens (PAL-08: AppInfo.commandDocs, https://torrenta-project.dev/keybindings#<id>), so
+// every command has a row, chord or not.
 
 static final Path OUT = Path.of("src/lib");
 
-// Which group of the Keybindings page each command sits in, in the page's order. The menus are
-// built from helpers shared with the context menu, so the source cannot answer this reliably; an id
-// missing here lands in "Other" and is reported, so a new command is never silently dropped.
+// The window's commands, grouped as the menus are, in the page's order. The menus are built from
+// helpers shared with the context menu, so the source cannot answer this reliably. Every other
+// command lands in a group by its id (autoGroup): the tabs' and dialogs' context menus, the filters,
+// the Settings rows by page. One that fits nowhere lands in "Other" and is reported, so a new
+// command is never silently dropped.
 static final LinkedHashMap<String, List<String>> GROUPS = groups();
 
 // A compact source file has no static initialiser blocks, hence the method.
@@ -20,59 +27,141 @@ static LinkedHashMap<String, List<String>> groups() {
     var GROUPS = new LinkedHashMap<String, List<String>>();
     GROUPS.put(
             "Adding torrents",
-            List.of("create", "add-file", "add-magnet", "add-clipboard", "import-from-client", "new-version"));
+            List.of(
+                    "file.create",
+                    "file.open",
+                    "file.addMagnet",
+                    "file.addFromClipboard",
+                    "file.importFromClient",
+                    "torrent.newVersion"));
     GROUPS.put(
             "The selection",
             List.of(
-                    "pause-resume",
-                    "force-resume",
-                    "recheck",
-                    "reannounce",
-                    "sequential",
-                    "super-seed",
-                    "limits",
-                    "set-location",
-                    "choose-files",
-                    "rename",
-                    "export-torrent",
-                    "open-folder",
-                    "remove",
-                    "remove-data",
-                    "undo",
-                    "select-all"));
-    GROUPS.put("Queue", List.of("queue-top", "queue-up", "queue-down", "queue-bottom"));
-    GROUPS.put("Categories and tags", List.of("set-category", "edit-tags", "manage-categories"));
-    GROUPS.put("Copy", List.of("copy-name", "copy-hash", "copy-magnet", "copy-updatable-link"));
-    GROUPS.put("Views", List.of("transfers", "search", "search-clear", "rss", "view-next", "view-previous", "rss-run-rules"));
+                    "torrent.pauseResume",
+                    "torrent.forceResume",
+                    "torrent.recheck",
+                    "torrent.reannounce",
+                    "torrent.sequential",
+                    "torrent.superSeed",
+                    "torrent.limits",
+                    "torrent.setLocation",
+                    "torrent.chooseFiles",
+                    "torrent.rename",
+                    "torrent.export",
+                    "torrent.openFolder",
+                    "torrent.remove",
+                    "torrent.removeWithData",
+                    "edit.undo",
+                    "edit.selectAll"));
+    GROUPS.put("Queue", List.of("torrent.queue.top", "torrent.queue.up", "torrent.queue.down", "torrent.queue.bottom"));
+    GROUPS.put(
+            "Categories and tags", List.of("torrent.setCategory", "torrent.editTags", "torrent.manageCategories"));
+    GROUPS.put(
+            "Copy",
+            List.of("torrent.copyName", "torrent.copyHash", "torrent.copyMagnet", "torrent.copyUpdatableLink"));
+    GROUPS.put(
+            "Views",
+            List.of(
+                    "view.transfers",
+                    "view.search",
+                    "search.clear",
+                    "view.rss",
+                    "view.next",
+                    "view.previous",
+                    "rss.runRules"));
     GROUPS.put(
             "The window",
             List.of(
-                    "palette",
-                    "filter",
-                    "save-view",
-                    "focus-sidebar",
-                    "show-all",
-                    "toggle-sidebar",
-                    "sidebar-side",
-                    "toggle-detail",
-                    "detail-side",
-                    "toggle-toolbar",
-                    "toggle-density",
-                    "toggle-simple"));
-    GROUPS.put("Logs and statistics", List.of("event-log", "message-log", "statistics", "debug-log", "report-problem"));
+                    "palette.show",
+                    "filter.focus",
+                    "filter.saveView",
+                    "view.focusSidebar",
+                    "view.focusNextRegion",
+                    "view.focusPreviousRegion",
+                    "tool.sidebar",
+                    "view.sidebarSide",
+                    "tool.detail",
+                    "view.detailSide",
+                    "view.toggleToolbar",
+                    "view.toggleStatusBar",
+                    "view.toggleSimple",
+                    "view.toggleDensity",
+                    "view.density.comfortable",
+                    "view.density.compact",
+                    "view.zoomIn",
+                    "view.zoomOut",
+                    "view.zoomReset"));
+    GROUPS.put("Logs and statistics", List.of("view.eventLog", "view.messageLog", "view.statistics", "view.debugLog"));
     GROUPS.put(
             "Application",
-            List.of("settings", "alt-speed", "switch-profile", "retry-engine", "check-updates", "about", "quit"));
+            List.of(
+                    "app.settings",
+                    "speed.toggleAlternative",
+                    "engine.switchProfile",
+                    "engine.retry",
+                    "app.syncNow",
+                    "app.exportConfiguration",
+                    "app.importConfiguration",
+                    "app.quit"));
+    GROUPS.put(
+            "Help",
+            List.of(
+                    "help.documentation",
+                    "help.keyboardShortcuts",
+                    "help.checkForUpdates",
+                    "help.downloadUpdate",
+                    "help.skipUpdate",
+                    "help.reportProblem",
+                    "help.pauta",
+                    "help.about"));
     return GROUPS;
 }
 
-// Keys reached by more than the command's own accelerator: the scene accelerators registered in
-// MainWindow beside the commands (Ctrl+F for the omnibox, the view digits).
-static final Map<String, List<List<String>>> EXTRA_KEYS = Map.of(
-        "filter", List.of(List.of("Shortcut", "F")),
-        "transfers", List.of(List.of("Shortcut", "1")),
-        "search", List.of(List.of("Shortcut", "2")),
-        "rss", List.of(List.of("Shortcut", "3")));
+// The group of a command no curated group names, by its id's first segment; null for none.
+static String autoGroup(String id, Properties messages) {
+    String first = id.substring(0, id.indexOf('.'));
+    return switch (first) {
+        case "filter" -> "Filters and saved views";
+        case "files" -> "Files tab";
+        case "peers" -> "Peers tab";
+        case "trackers", "webSeeds" -> "Trackers tab";
+        case "detailLog" -> "Log tab";
+        case "search" -> "Search";
+        case "rss" -> "RSS";
+        case "debugLog", "eventLog", "messageLog" -> "Log windows";
+        case "addDialog", "tags", "import", "rule" -> "Dialogs";
+        case "settings" -> settingsGroup(id, messages);
+        default -> null;
+    };
+}
+
+// A Settings row's command by its page: settings.<segment>.…, the page's title from the catalogue.
+static String settingsGroup(String id, Properties messages) {
+    String segment = id.split("\\.")[1];
+    String page = switch (segment) {
+        case "keys" -> "keyboard";
+        case "watch" -> "watchFolders";
+        case "providers", "definitions" -> "search";
+        case "feeds", "rules" -> "rss";
+        case "categories", "tags" -> "labels";
+        case "profiles" -> "engine";
+        default -> segment;
+    };
+    String title = messages.getProperty("settings." + page + ".title");
+    return title == null ? null : "Settings: " + title;
+}
+
+// Keys reached by more than the command's own chord: keymap entries that are not commands of their
+// own (the view digits, the omnibox's Ctrl+F, the palette's M-x), by the command they reach.
+static final Map<String, List<String>> EXTRA_KEYS = Map.of(
+        "view.transfers", List.of("view.number.1"),
+        "view.search", List.of("view.number.2"),
+        "view.rss", List.of("view.number.3"),
+        "filter.focus", List.of("filter.find"),
+        "palette.show", List.of("palette.metaX"));
+
+// Chords no keymap moves (ui.Chords.FIXED): Select All is the list's own Ctrl+A.
+static final Map<String, List<String>> FIXED = Map.of("edit.selectAll", List.of("Shortcut", "A"));
 
 record Cmd(String id, String title, List<List<String>> keys) {}
 
@@ -93,52 +182,60 @@ void main(String[] args) throws IOException {
     try (Reader r = Files.newBufferedReader(catalogue, StandardCharsets.UTF_8)) {
         messages.load(r);
     }
-    Path chords = window.resolveSibling("Chords.java");
-    if (Files.exists(chords)) CHORDS.putAll(chordTable(Files.readString(chords)));
+    Path keymaps = repo.resolve("src/main/resources/com/torrenta/keymaps");
+    KEYMAP.putAll(keymap(
+            Files.readString(keymaps.resolve("cua.json")), Files.readString(keymaps.resolve("cua.mac.json"))));
+    KEYMAP.putAll(FIXED);
 
+    // Every command, in the catalogue's order: a dotted command.<id> key that is not a .desc. The few
+    // undotted command.* keys are words the window uses elsewhere (CommandCatalogueTest's list).
+    List<String> ids = new ArrayList<>();
+    try (var lines = Files.lines(catalogue, StandardCharsets.UTF_8)) {
+        Matcher key = Pattern.compile("^command\\.([^=\\s]+)\\s*=").matcher("");
+        for (String line : (Iterable<String>) lines::iterator) {
+            if (!key.reset(line).find()) continue;
+            String id = key.group(1);
+            if (id.contains(".") && !id.endsWith(".desc")) ids.add(id);
+        }
+    }
+
+    // The chords: the Command records of buildCommands() and menuCommands(), up to the Settings table's.
     String source = Files.readString(window);
     int start = source.indexOf("private List<Command> buildCommands()");
-    // 0.4.0 passes each command through Simple mode's gate on the way out.
-    int end = source.indexOf("return List.copyOf(all);", start);
-    if (end < 0) end = source.indexOf("return all.stream()", start);
+    int end = source.indexOf("private List<Command> settingsTableCommands(", start);
     if (start < 0 || end < 0) throw new IllegalStateException("buildCommands() not found in " + window);
     String body = source.substring(start, end);
-
-    Map<String, Cmd> byId = new LinkedHashMap<>();
+    List<String> warnings = new ArrayList<>();
+    Map<String, List<List<String>>> keysById = new HashMap<>();
     for (int at = body.indexOf("new Command("); at >= 0; at = body.indexOf("new Command(", at + 1)) {
         List<String> a = arguments(body, at + "new Command(".length());
         String id = unquote(a.get(0));
-        if (id == null) continue; // "show-" + status.key(): the generated Show: entries
-        String title = label(a.get(1), messages);
+        if (id == null) continue; // "filter.show." + status.key(): titled by the catalogue all the same
+        if (!ids.contains(id)) warnings.add("a Command with no command." + id + " in the catalogue");
+        // (id, chord, enabled, run) or (id, chord, hint, enabled, run): the hint is what the menus show
+        // for a key the scene or the list handles itself.
         List<List<String>> keys = new ArrayList<>();
-        List<String> accelerator = chord(a.get(2), messages);
+        List<String> accelerator = chord(a.get(1), messages);
         if (accelerator != null) keys.add(accelerator);
-        // Since 0.3.0 a command may leave the hint out (five arguments): the accelerator is its hint.
-        List<String> hint = a.size() == 6 ? chord(a.get(3), messages) : null;
+        List<String> hint = a.size() == 5 ? chord(a.get(2), messages) : null;
         if (hint != null && !keys.contains(hint)) keys.add(hint);
-        for (List<String> extra : EXTRA_KEYS.getOrDefault(id, List.of())) {
-            if (!keys.contains(extra)) keys.add(extra);
+        keysById.put(id, keys);
+    }
+
+    Map<String, Cmd> byId = new LinkedHashMap<>();
+    for (String id : ids) {
+        String title = messages.getProperty("command." + id).replace("{0}", "Torrenta");
+        List<List<String>> keys = new ArrayList<>(keysById.getOrDefault(id, List.of()));
+        for (String extra : EXTRA_KEYS.getOrDefault(id, List.of())) {
+            List<String> k = KEYMAP.get(extra);
+            if (k == null) throw new IllegalStateException("no keymap entry " + extra);
+            if (!keys.contains(k)) keys.add(k);
         }
         byId.put(id, new Cmd(id, title, keys));
     }
 
-    // The palette is not a Command (it lists them); its chord is PaletteKey.DEFAULT, Alt+X.
-    String paletteTitle = messages.getProperty("toolbar.palette.tooltip", "Command Palette ({0})")
-            .replaceAll("\\s*\\(\\{0\\}\\)", "");
-    byId.put("palette", new Cmd("palette", paletteTitle, List.of(List.of("Alt", "X"))));
-
-    List<String> warnings = new ArrayList<>();
+    LinkedHashMap<String, List<Cmd>> groups = new LinkedHashMap<>();
     Set<String> grouped = new HashSet<>();
-    StringBuilder ts = new StringBuilder();
-    ts.append("// AUTO-GENERATED by scripts/GenCommands.java — do not edit by hand.\n")
-            .append("// Source: MainWindow.buildCommands() and messages.properties in the Torrenta repository.\n")
-            .append("// Re-run the script after a command or a chord changes.\n\n")
-            .append("// A chord is its keys in order. \"Shortcut\" is Ctrl, or ⌘ on macOS; \"Ctrl\" is Control on\n")
-            .append("// every platform (Ctrl+Tab). A key that is not a chord (Space, Delete) is a chord of one.\n")
-            .append("export type Chord = string[];\n")
-            .append("export type Cmd = { id: string; title: string; keys: Chord[] };\n")
-            .append("export type CmdGroup = { title: string; commands: Cmd[] };\n\n")
-            .append("export const commandGroups: CmdGroup[] = [\n");
     for (var group : GROUPS.entrySet()) {
         List<Cmd> cmds = new ArrayList<>();
         for (String id : group.getValue()) {
@@ -150,12 +247,62 @@ void main(String[] args) throws IOException {
             cmds.add(c);
             grouped.add(id);
         }
-        appendGroup(ts, group.getKey(), cmds);
+        groups.put(group.getKey(), cmds);
     }
-    List<Cmd> other =
-            byId.values().stream().filter(c -> !grouped.contains(c.id())).toList();
-    for (Cmd c : other) warnings.add("not in any group, listed under Other: " + c.id());
-    if (!other.isEmpty()) appendGroup(ts, "Other", other);
+    // The other groups in the page's order: the tabs, the windows and dialogs, then the Settings pages
+    // in the window's order. A group with no command is left out when written.
+    for (String g : List.of(
+            "Filters and saved views",
+            "Search",
+            "RSS",
+            "Files tab",
+            "Peers tab",
+            "Trackers tab",
+            "Log tab",
+            "Log windows",
+            "Dialogs")) groups.put(g, new ArrayList<>());
+    for (String page : List.of(
+            "general",
+            "keyboard",
+            "adding",
+            "watchFolders",
+            "automation",
+            "search",
+            "rss",
+            "sync",
+            "remote",
+            "labels",
+            "engine",
+            "connection",
+            "protocol",
+            "ipFilter",
+            "speed",
+            "queue")) {
+        String title = messages.getProperty("settings." + page + ".title");
+        if (title != null) groups.put("Settings: " + title, new ArrayList<>());
+    }
+    List<Cmd> other = new ArrayList<>();
+    for (Cmd c : byId.values()) {
+        if (grouped.contains(c.id())) continue;
+        String g = autoGroup(c.id(), messages);
+        if (g == null) {
+            warnings.add("not in any group, listed under Other: " + c.id());
+            other.add(c);
+        } else groups.computeIfAbsent(g, x -> new ArrayList<>()).add(c);
+    }
+    if (!other.isEmpty()) groups.put("Other", other);
+
+    StringBuilder ts = new StringBuilder();
+    ts.append("// AUTO-GENERATED by scripts/GenCommands.java — do not edit by hand.\n")
+            .append("// Source: the command.<id> keys of messages.properties, MainWindow.buildCommands() and\n")
+            .append("// keymaps/cua.json in the Torrenta repository. Re-run the script after a command or a chord changes.\n\n")
+            .append("// A chord is its keys in order. \"Shortcut\" is Ctrl, or ⌘ on macOS; \"Ctrl\" is Control on\n")
+            .append("// every platform (Ctrl+Tab). A key that is not a chord (Space, Delete) is a chord of one.\n")
+            .append("export type Chord = string[];\n")
+            .append("export type Cmd = { id: string; title: string; keys: Chord[] };\n")
+            .append("export type CmdGroup = { title: string; commands: Cmd[] };\n\n")
+            .append("export const commandGroups: CmdGroup[] = [\n");
+    groups.forEach((title, cmds) -> appendGroup(ts, title, cmds));
     ts.append("];\n");
 
     // Two commands on one chord: only one of them can fire, so it is worth knowing.
@@ -163,8 +310,8 @@ void main(String[] args) throws IOException {
     for (Cmd c : byId.values()) {
         for (List<String> k : c.keys()) owners.computeIfAbsent(k, x -> new ArrayList<>()).add(c.id());
     }
-    owners.forEach((k, ids) -> {
-        if (ids.size() > 1) warnings.add("chord " + String.join("+", k) + " is on " + String.join(", ", ids));
+    owners.forEach((k, owned) -> {
+        if (owned.size() > 1) warnings.add("chord " + String.join("+", k) + " is on " + String.join(", ", owned));
     });
 
     Files.createDirectories(OUT);
@@ -177,8 +324,9 @@ void main(String[] args) throws IOException {
                     + "// while the pom is on a -SNAPSHOT between releases.\n\n"
                     + "export const version = \"" + version + "\";\n");
 
-    System.out.println("commands.ts: " + byId.size() + " commands in " + (GROUPS.size() + (other.isEmpty() ? 0 : 1))
-            + " groups; version.ts: " + version + " (from " + repo + ")");
+    groups.values().removeIf(List::isEmpty);
+    System.out.println("commands.ts: " + byId.size() + " commands in " + groups.size() + " groups; version.ts: "
+            + version + " (from " + repo + ")");
     for (String w : warnings) System.err.println("warning: " + w);
 }
 
@@ -241,66 +389,74 @@ static List<String> arguments(String s, int from) {
 }
 
 static final Pattern TR = Pattern.compile("tr\\(\"([^\"]+)\"(?:,\\s*([^)]+))?\\)");
-static final Pattern CHORD = Pattern.compile("(chord|shiftChord)\\(KeyCode\\.(\\w+)\\)");
-static final Pattern CYCLE = Pattern.compile("cycleChord\\((true|false)\\)");
+// MainWindow.keyName(KeyCode.DELETE, KeyCombination.SHIFT_DOWN): a key the list handles itself.
+static final Pattern KEY_NAME = Pattern.compile("keyName\\(KeyCode\\.(\\w+)((?:\\s*,\\s*KeyCombination\\.\\w+)*)\\)");
 static final Pattern CHORDS_OF = Pattern.compile("Chords\\.of\\(\"([^\"]+)\"\\)");
 
-// ui.Chords, by name: every chord the window binds, in one table since Torrenta 0.2.0.
-static final Map<String, List<String>> CHORDS = new LinkedHashMap<>();
+// The default keymap (CUA) by binding name, as the page's keys.
+static final Map<String, List<String>> KEYMAP = new LinkedHashMap<>();
 
-/** The {@code t.put(name, …)} lines of Chords.java as keys: chord, shiftChord or a KeyCodeCombination. */
-static Map<String, List<String>> chordTable(String source) {
+/**
+ * The "bindings" of cua.json as keys. A {@code C-} that the macOS keymap writes as {@code Cmd-} is
+ * "Shortcut" (Ctrl, or ⌘ on a Mac); one it keeps as {@code C-} is "Ctrl" on every platform (Ctrl+Tab).
+ */
+static Map<String, List<String>> keymap(String json, String macJson) {
+    Map<String, String> pc = bindings(json), mac = bindings(macJson);
     Map<String, List<String>> table = new LinkedHashMap<>();
-    Matcher m = Pattern.compile("t\\.put\\(\\s*\"([^\"]+)\",\\s*(chord|shiftChord)\\(KeyCode\\.(\\w+)\\)\\)")
-            .matcher(source);
-    while (m.find()) {
-        List<String> keys = new ArrayList<>(List.of("Shortcut"));
-        if (m.group(2).equals("shiftChord")) keys.add("Shift");
-        keys.add(keyName(m.group(3)));
-        table.put(m.group(1), keys);
-    }
-    m = Pattern.compile("t\\.put\\(\\s*\"([^\"]+)\",\\s*new KeyCodeCombination\\(KeyCode\\.(\\w+)((?:\\s*,\\s*KeyCombination\\.\\w+)*)\\)\\)")
-            .matcher(source);
-    while (m.find()) {
-        List<String> keys = new ArrayList<>();
-        String mods = m.group(3);
-        if (mods.contains("SHORTCUT_DOWN")) keys.add("Shortcut");
-        if (mods.contains("CONTROL_DOWN")) keys.add("Ctrl");
-        if (mods.contains("ALT_DOWN")) keys.add("Alt");
-        if (mods.contains("SHIFT_DOWN")) keys.add("Shift");
-        keys.add(keyName(m.group(2)));
-        table.put(m.group(1), keys);
-    }
+    pc.forEach((name, token) -> {
+        String macToken = mac.getOrDefault(name, token);
+        table.put(name, token(token, macToken.contains("Cmd-")));
+    });
     return table;
 }
 
-static String label(String expr, Properties messages) {
-    Matcher m = TR.matcher(expr);
-    if (!m.find()) throw new IllegalStateException("label is not a tr(...): " + expr);
-    String text = messages.getProperty(m.group(1));
-    if (text == null) throw new IllegalStateException("no message for " + m.group(1));
-    // The one argument a command label takes is the application's name.
-    return m.group(2) == null ? text : text.replace("{0}", "Torrenta");
+static Map<String, String> bindings(String json) {
+    Map<String, String> out = new LinkedHashMap<>();
+    String inner = json.substring(json.indexOf("\"bindings\""));
+    Matcher m = Pattern.compile("\"([^\"]+)\"\\s*:\\s*\"([^\"]*)\"").matcher(inner);
+    while (m.find()) out.put(m.group(1), m.group(2));
+    return out;
+}
+
+/** {@code C-S-p}, {@code M-x}, {@code f6} as keys in the page's order: Shortcut or Ctrl, Alt, Shift, key. */
+static List<String> token(String token, boolean shortcut) {
+    boolean ctrl = false, alt = false, shift = false;
+    String rest = token;
+    while (true) {
+        if (rest.startsWith("C-") && rest.length() > 2) ctrl = true;
+        else if (rest.startsWith("M-") && rest.length() > 2) alt = true;
+        else if (rest.startsWith("S-") && rest.length() > 2) shift = true;
+        else break;
+        rest = rest.substring(2);
+    }
+    List<String> keys = new ArrayList<>();
+    if (ctrl) keys.add(shortcut ? "Shortcut" : "Ctrl");
+    if (alt) keys.add("Alt");
+    if (shift) keys.add("Shift");
+    keys.add(keyName(rest));
+    return keys;
 }
 
 /** A chord or hint expression as its keys, or null for {@code null}. */
 static List<String> chord(String expr, Properties messages) {
     if (expr.equals("null")) return null;
-    Matcher m = CHORD.matcher(expr);
+    Matcher m = CHORDS_OF.matcher(expr);
     if (m.find()) {
-        List<String> keys = new ArrayList<>(List.of("Shortcut"));
-        if (m.group(1).equals("shiftChord")) keys.add("Shift");
-        keys.add(keyName(m.group(2)));
+        List<String> keys = KEYMAP.get(m.group(1));
+        if (keys == null) throw new IllegalStateException("no chord named " + m.group(1) + " in the keymap");
         return keys;
     }
-    m = CHORDS_OF.matcher(expr);
+    m = KEY_NAME.matcher(expr);
     if (m.find()) {
-        List<String> keys = CHORDS.get(m.group(1));
-        if (keys == null) throw new IllegalStateException("no chord named " + m.group(1) + " in ui.Chords");
+        List<String> keys = new ArrayList<>();
+        String mods = m.group(2) == null ? "" : m.group(2);
+        if (mods.contains("SHORTCUT_DOWN")) keys.add("Shortcut");
+        if (mods.contains("CONTROL_DOWN")) keys.add("Ctrl");
+        if (mods.contains("ALT_DOWN")) keys.add("Alt");
+        if (mods.contains("SHIFT_DOWN")) keys.add("Shift");
+        keys.add(keyName(m.group(1).toLowerCase(Locale.ROOT)));
         return keys;
     }
-    m = CYCLE.matcher(expr);
-    if (m.find()) return m.group(1).equals("true") ? List.of("Ctrl", "Shift", "Tab") : List.of("Ctrl", "Tab");
     String literal = unquote(expr);
     if (literal != null) return List.of(literal.split("\\+"));
     m = TR.matcher(expr);
@@ -308,15 +464,20 @@ static List<String> chord(String expr, Properties messages) {
     throw new IllegalStateException("cannot read the chord in: " + expr);
 }
 
-static String keyName(String code) {
-    return switch (code) {
-        case "COMMA" -> ",";
-        case "HOME" -> "Home";
-        case "END" -> "End";
-        case "UP" -> "Up";
-        case "DOWN" -> "Down";
-        case "TAB" -> "Tab";
-        default -> code.startsWith("DIGIT") ? code.substring(5) : code;
+static String keyName(String key) {
+    return switch (key) {
+        case "home" -> "Home";
+        case "end" -> "End";
+        case "up" -> "Up";
+        case "down" -> "Down";
+        case "left" -> "Left";
+        case "right" -> "Right";
+        case "tab" -> "Tab";
+        case "space" -> "Space";
+        case "delete" -> "Delete";
+        case "escape", "esc" -> "Esc";
+        case "enter" -> "Enter";
+        default -> key.matches("f\\d+") ? key.toUpperCase() : key.length() == 1 ? key.toUpperCase() : key;
     };
 }
 
@@ -332,7 +493,7 @@ static String version(Path repo) throws IOException {
     Matcher m = Pattern.compile("<version>([^<]+)</version>").matcher(pom);
     String v = m.find() ? m.group(1).strip() : "";
     if (!v.isEmpty() && !v.endsWith("-SNAPSHOT")) return v;
-    Matcher released = Pattern.compile("(?m)^## (\\d+\\.\\d+\\.\\d+)\\b")
+    Matcher released = Pattern.compile("(?m)^## \\[?(\\d+\\.\\d+\\.\\d+)\\b")
             .matcher(Files.readString(repo.resolve("CHANGELOG.md")));
     if (released.find()) return released.group(1);
     throw new IllegalStateException("no released version in pom.xml or CHANGELOG.md");
