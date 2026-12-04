@@ -66,18 +66,18 @@ const featureGroups = await groupedFeatures();
 
 // The keys a newcomer reaches for first, read from the generated command data.
 const keyIds = [
-  "palette",
-  "filter",
-  "add-magnet",
-  "add-clipboard",
-  "pause-resume",
-  "create",
-  "search",
-  "rss",
-  "limits",
-  "set-category",
-  "copy-magnet",
-  "settings",
+  "palette.show",
+  "filter.focus",
+  "file.addMagnet",
+  "file.addFromClipboard",
+  "torrent.pauseResume",
+  "file.create",
+  "view.search",
+  "view.rss",
+  "torrent.limits",
+  "torrent.setCategory",
+  "torrent.copyMagnet",
+  "app.settings",
 ];
 const keyRows = keyIds.flatMap((id) => {
   const c = allCommands.find((x) => x.id === id);

@@ -10,17 +10,17 @@ import { chordText } from "../lib/keys";
 const byId = new Map<string, (typeof commandGroups)[number]["commands"][number]>();
 for (const g of commandGroups) for (const c of g.commands) byId.set(c.id, c);
 const rows = [
-  { id: "sequential", match: true },
-  { id: "recheck", match: false },
-  { id: "set-location", match: false },
-  { id: "copy-magnet", match: false },
-  { id: "limits", match: false },
+  { id: "torrent.sequential", match: true },
+  { id: "torrent.recheck", match: false },
+  { id: "torrent.setLocation", match: false },
+  { id: "torrent.copyMagnet", match: false },
+  { id: "torrent.limits", match: false },
 ].flatMap(({ id, match }) => {
   const c = byId.get(id);
   const chord = c?.keys[0];
   return c ? [{ title: c.title, chord: chord ? chordText(chord) : "", mac: chord ? chordText(chord, true) : "", match }] : [];
 });
-const palette = byId.get("palette")?.keys[0];
+const palette = byId.get("palette.show")?.keys[0];
 
 // The list behind the palette: the states the app colours, at the rates a busy evening has.
 const torrents = [
