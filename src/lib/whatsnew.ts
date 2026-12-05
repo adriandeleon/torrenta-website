@@ -4,10 +4,10 @@
 export type NewsItem = { title: string; detail: string };
 
 export const whatsNew: NewsItem[] = [
-  { title: "Torrenta 0.4.1", detail: "Out for Linux (x64), macOS (Apple Silicon) and Windows (x64). It fixes 0.4.0 downloading finished torrents again after a restart, and repairs the ones it caught." },
-  { title: "Simple mode", detail: "View → Simple Mode leaves the list, the ways a torrent arrives and the actions someone new needs; turning it off brings everything back as it was." },
-  { title: "Report a Problem", detail: "Help → Report a Problem… writes a GitHub issue from the debug log, with paths, names, hashes and addresses taken out first. Torrenta sends nothing itself." },
-  { title: "Tags at hand", detail: "The Add dialog shows a chip for every tag you have and suggests them as you type." },
-  { title: "Thousands of torrents", detail: "The list sorts once a second, the detail pane keeps up with 50,000 files, and a 300,000-line blocklist parses in about 70 ms." },
-  { title: "Calmer logs", detail: "A repeated warning is counted instead of written 28,000 times, and the last session's log survives a crash for the report." },
+  { title: "Torrenta 0.5.0", detail: "Out for Linux (x64), macOS (Apple Silicon) and Windows (x64). The macOS app is now signed and notarized, and Linux gets an AppImage and a tarball beside the DEB and RPM." },
+  { title: "Your keymap", detail: "Settings → Keyboard → Keymap: CUA, Emacs, IntelliJ IDEA, VS Code or Sublime Text, with your own shortcuts kept on top. The Command Palette follows it." },
+  { title: "Every setting in the palette", detail: "Each Settings row is a command: type its name in the Command Palette to open Settings on it, its switch flipped or its field ready." },
+  { title: "Zoom and start at login", detail: "View → Zoom In and Out scale every window from 60 % to 200 %, and a switch in Settings starts Torrenta when you log in, behind its tray icon." },
+  { title: "Twice as quick to start", detail: "Each installer carries a start-up cache trained on the app: on Linux the window's first frame comes at 2.3 s rather than 4.4 s." },
+  { title: "Secrets in the keychain", detail: "Proxy and remote-engine passwords and Torznab API keys move to GNOME Keyring or KWallet, the macOS Keychain or the Windows Credential Manager." },
 ];
