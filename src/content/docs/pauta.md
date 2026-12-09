@@ -13,7 +13,7 @@ required, a **SHOULD** is expected unless there is a stated reason.
 
 Torrenta is working toward **[Pauta 6.2.0](https://pauta-project.dev/6.2.0/)**.
 
-**Pauta conformance: Partial.** Torrenta does not meet every MUST of this edition yet: 4 are pending.
+**Pauta conformance: Partial.** Torrenta does not meet every MUST of this edition yet: 3 are pending.
 
 | Conformance | Means |
 |---|---|
@@ -27,13 +27,12 @@ and the conformance.
 
 ## Pending
 
-Rules Torrenta does not meet yet. Each one links the issue that tracks it. 10 rules: 4 MUST, 6 SHOULD.
+Rules Torrenta does not meet yet. Each one links the issue that tracks it. 9 rules: 3 MUST, 6 SHOULD.
 
 | Rule | Level | What is different | Link |
 |---|---|---|---|
 | <a href="https://pauta-project.dev/6.2.0/documentation/#docs-01" style="white-space: nowrap"><code>DOCS-01</code></a> | MUST | The user guide on the website still lacks screenshots on its documentation pages. | [#194](https://github.com/adriandeleon/torrenta/issues/194) |
 | <a href="https://pauta-project.dev/6.2.0/documentation/#docs-02" style="white-space: nowrap"><code>DOCS-02</code></a> | MUST | Some user guides still live in the source repository instead of on the website. | [#194](https://github.com/adriandeleon/torrenta/issues/194) |
-| <a href="https://pauta-project.dev/6.2.0/platform/#plat-01" style="white-space: nowrap"><code>PLAT-01</code></a> | MUST | The build refuses any JDK other than 25, where newer ones should be allowed. | [#194](https://github.com/adriandeleon/torrenta/issues/194) |
 | <a href="https://pauta-project.dev/6.2.0/release/#rel-01" style="white-space: nowrap"><code>REL-01</code></a> | MUST | There are no Linux arm64 or Intel macOS installers yet, because the torrent engine's library is not built for them. | [#194](https://github.com/adriandeleon/torrenta/issues/194) |
 | <a href="https://pauta-project.dev/6.2.0/accessibility/#acc-07" style="white-space: nowrap"><code>ACC-07</code></a> | SHOULD | The release guide has the screen-reader step; nobody has made the pass with Narrator and VoiceOver for a release yet. | [#194](https://github.com/adriandeleon/torrenta/issues/194) |
 | <a href="https://pauta-project.dev/6.2.0/diagnostics/#diag-07" style="white-space: nowrap"><code>DIAG-07</code></a> | SHOULD | There is no page that checks the environment. | [#194](https://github.com/adriandeleon/torrenta/issues/194) |
