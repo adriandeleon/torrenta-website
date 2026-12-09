@@ -110,8 +110,8 @@ files are switched off is a setting that syncs, and so are the definition files 
 changed, a file at a time (the shipped examples you left alone stay out of it), and a deletion. A file that does not load is reported once in
 the Event Log, with the key at fault; unknown keys are errors, so a typo cannot pass silently.
 
-The format, field by field, is in
-[docs/search-providers.md](https://github.com/adriandeleon/torrenta/blob/master/docs/search-providers.md).
+The format, field by field, and the three examples are in
+[Search definition files](/docs/search-definitions).
 
 ## Keys in the tab
 

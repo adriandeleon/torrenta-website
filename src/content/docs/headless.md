@@ -38,7 +38,9 @@ is stopped: `settings.properties` is a plain properties file, and hand edits are
 As with the window, the first Torrenta on a config folder holds it. A second one, headless or
 not, hands its command line to the first and exits: run while the server is up,
 `torrenta-nox --config-dir /srv/torrenta 'magnet:…'` adds the magnet to it and is gone. A
-browser's magnet link reaches a headless Torrenta the same way.
+browser's magnet link reaches a headless Torrenta the same way: the Torrenta the browser starts,
+on the same config folder (the default one, unless told otherwise), finds it running and hands
+the link over.
 
 ## Remote access on a server
 
@@ -71,7 +73,8 @@ webapi.httpsPassword=…
 ```
 
 The start says `Remote access is on at http://127.0.0.1:8080/`, or why not (a port in use, no
-password).
+password). Then connect the apps as [Remote access](/docs/remote-access#connecting-sonarr-or-radarr)
+says.
 
 ## A systemd user unit
 
