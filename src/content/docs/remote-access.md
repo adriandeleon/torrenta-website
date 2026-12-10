@@ -83,23 +83,35 @@ over the network, a certificate).
 
 ## What is spoken
 
-The list and its changes (`torrents/info`, `sync/maindata`), a torrent's properties, files,
-trackers, web seeds, piece states and peers; adding (magnets and links in `urls`, uploaded
-`.torrent` files, with category, tags, save path, layout, rename, limits and share limits) through
-the same [content check](/docs/adding-torrents#the-content-check) as any add without a dialog;
-delete, stop and start, recheck, location, names, file priorities, trackers, limits, sequential,
-first and last pieces, super seeding, the queue, force start, share limits; categories and tags;
-the session's speeds and limits, the alternative limits, the preferences Torrenta has, and the
-event log.
+Torrenta says it is qBittorrent `v5.0.0`, API `2.11`. Adding goes through the same
+[content check](/docs/adding-torrents#the-content-check) as any add without a dialog.
 
-Not spoken: qBittorrent's `search/*` and `rss/*`, and the few edits with no Torrenta counterpart.
-Anything else under `/api/` answers 404, which clients read as "not supported". Downloads from
-links are not torrents and are not listed. A torrent is listed by its v1 hash where it has one,
-since that is what the apps compute from what they sent.
+| Area | Endpoints |
+|---|---|
+| Sign-in | `auth/login`, `auth/logout` |
+| The application | `app/version`, `webapiVersion`, `defaultSavePath`, `preferences`, `setPreferences` |
+| The list | `torrents/info` (filter, category, tag, hashes, sort, reverse, offset, limit), `sync/maindata` |
+| One torrent | `properties`, `files`, `trackers`, `webseeds`, `pieceStates`, `sync/torrentPeers`, `downloadLimit`, `uploadLimit` |
+| Adding | `torrents/add`: `urls`, uploaded `torrents`, `savepath`, `category`, `tags`, `stopped`/`paused`, `skip_checking`, `contentLayout`/`root_folder`, `sequentialDownload`, `firstLastPiecePrio`, `rename`, `dlLimit`/`upLimit`, `ratioLimit`/`seedingTimeLimit` |
+| Acting | `delete`, `stop`/`start` (`pause`/`resume`), `recheck`, `setLocation`, `rename`, `renameFile`/`renameFolder`, `filePrio`, `add`/`remove`/`editTracker`, `setDownloadLimit`/`setUploadLimit`, `toggleSequentialDownload`, `toggleFirstLastPiecePrio`, `setSuperSeeding`, `topPrio`/`increasePrio`/`decreasePrio`/`bottomPrio`, `setForceStart`, `setShareLimits` |
+| Categories and tags | `categories`, `createCategory`, `editCategory`, `removeCategories`, `setCategory`, `tags`, `createTags`, `deleteTags`, `addTags`, `removeTags` |
+| The session | `transfer/info`, `speedLimitsMode`, `toggleSpeedLimitsMode`, `setSpeedLimitsMode`, `downloadLimit`, `uploadLimit`, `setDownloadLimit`, `setUploadLimit`, `log/main` |
+
+Anything else under `/api/` answers 404, which clients read as "not supported". Not spoken:
+qBittorrent's `search/*` and `rss/*`, `log/peers`, and the few edits with no Torrenta
+counterpart. Where the engine in use lacks something (a [Transmission daemon](/docs/remote) cannot
+move or rename a torrent, or super seed), the answer is qBittorrent's 409 with the reason.
+Downloads from links are not torrents and are not listed.
+
+Two answers the apps lean on:
+
+- **`hash`** is a torrent's v1 info-hash where it has one, since that is what an app computes from
+  the `.torrent` or magnet it sent. (Torrenta's own id for a hybrid torrent is its v2 hash.)
+- **`content_path`** is the file of a single-file torrent and the folder of a multi-file one,
+  which is what the apps import from.
 
 Every answer is held to a real qBittorrent 5.1.0's, field by field, by a test that runs with every
-build. The endpoints are listed in the app's
-[docs/webapi.md](https://github.com/adriandeleon/torrenta/blob/master/docs/webapi.md).
+build.
 
 On a server with no window, see [Headless](/docs/headless) for the same settings in
 `settings.properties` and setting the password from the command line.
